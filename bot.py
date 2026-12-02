@@ -4,7 +4,7 @@ from discord.ext import commands
 import asyncio
 
 from config.settings import DISCORD_TOKEN, MAX_SUMMARY_MESSAGES, MAX_CONTEXT_MESSAGES, SUMMARY_CONTEXT_MESSAGES, MAX_PROMPT_CHARS
-from services.gemini_call import GeminiService
+from services.gemini_service import GeminiService
 from webserver import start_web_server
 
 
