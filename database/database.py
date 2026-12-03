@@ -1,6 +1,9 @@
-import psycopg
-from config.settings import DATABASE_URL
+from pymongo import MongoClient
+from config.settings import MONGODB_URI, MONGODB_DATABASE
 
+client = MongoClient(MONGODB_URI, serverSelectionTimeoutMS=8000)
+db = client[MONGODB_DATABASE]
+collection = db["messages"]
 
-def get_connection():
-    return psycopg.connect(DATABASE_URL)
+def ping_database():
+    client.admin.command("ping")

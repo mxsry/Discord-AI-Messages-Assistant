@@ -1,5 +1,7 @@
 # Discord AI Messages Assistant
-DAMA (Discord AI Messages Assistant) is an AI-powered Discord bot built with **Python**, **discord.py**, and **Google Gemini** that helps communities interact with their conversations through AI.
+Have you ever felt left behind trying to catch up with messages in your friend's group chats? Imagine opening Discord after a few hours away, only to find 100+ unread messages. Your friends have been making plans to hang out, grab some food, or even watch a movie tonight.And now, you have to scroll through all those messages just to figure out what’s going on. Sounds exhausting, doesn’t it? That’s exactly why I came up with Discord AI Messages Assistant! 
+
+Discord AI Messages Assistant is an AI-powered Discord bot built with **Python**, **discord.py**, and **Google Gemini** that helps communities interact with their conversations through AI.
 
 ## Features
 - 💬 **/ask** — Ask Gemini anything directly from Discord.
@@ -21,6 +23,7 @@ DAMA (Discord AI Messages Assistant) is an AI-powered Discord bot built with **P
 ├── config/
 ├── prompts/
 ├── services/
+├── rag/
 ├── requirements.txt
 └── .env
 ```
@@ -43,6 +46,8 @@ Create a `.env` file:
 DISCORD_TOKEN= discord_token
 GEMINI_API_KEY= gemini_api_key
 DATABASE_URL= database_connection_string
+MONGODB_URI = atlas_connection_string
+MONGODB_DATABASE = db_name
 ```
 
 Create a Discord Bot:
