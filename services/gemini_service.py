@@ -30,7 +30,7 @@ class GeminiService:
     def _generate(self, prompt: str) -> str:
         try:
             response = self.client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model="gemini-3.8-flash",
                 contents=prompt,
             )
             # Debug information
