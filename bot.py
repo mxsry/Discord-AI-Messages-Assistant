@@ -178,8 +178,9 @@ try:
     bot.run(DISCORD_TOKEN)
 except discord.errors.HTTPException as e:
     if e.status == 429:
-        retry_after = e.response.headers.get("Retry-After", "unknown")
-        print(f"Rate limited (429). Retry-After: {retry_after}s. Waiting 15 minutes before restart...")
-        time.sleep(900)
+        raw_retry = e.response.headers.get("Retry-After")
+        wait_seconds = int(float(raw_retry)) + 30 if raw_retry else 900
+        print(f"Rate limited (429). Retry-After: {raw_retry}s. Waiting {wait_seconds}s...", flush=True)
+        time.sleep(wait_seconds)
         sys.exit(1)
     raise
