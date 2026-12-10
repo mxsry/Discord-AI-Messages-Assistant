@@ -5,6 +5,7 @@ import asyncio
 
 from config.settings import DISCORD_TOKEN, MAX_SUMMARY_MESSAGES, MAX_CONTEXT_MESSAGES, SUMMARY_CONTEXT_MESSAGES, MAX_PROMPT_CHARS
 from services.gemini_service import GeminiService
+from database.message import save_message
 from webserver import start_web_server
 
 
@@ -91,20 +92,41 @@ async def get_recent_context(channel):
 
 @bot.event
 async def on_ready():
-
-    print("=" * 50)
     print(f"Logged in as: {bot.user}")
     print(f"Bot ID: {bot.user.id}")
 
     try:
         synced = await bot.tree.sync()
         print(f"Synced {len(synced)} command(s).")
-
     except Exception as e:
         print(e)
 
-    print("=" * 50)
+@bot.event
+async def on_message(message: discord.Message):
+    """ Save normal text messages from servers. """
+    if (message.guild is not None 
+        and not message.author.bot
+        and message.content.strip()):
+        try:
+            inserted = await asyncio.to_thread(
+                save_message,
+                message_id=str(message.id),
+                guild_id=str(message.guild.id),
+                channel_id=str(message.channel.id),
+                user_id=str(message.author.id),
+                author_name=message.author.display_name,
+                content=message.content,
+                created_at=message.created_at
+            )
 
+            if inserted:
+                print(f"Saved message: {message.id}")
+
+        except Exception as error:
+            print(f"Failed to save message: {error}")
+
+    # Preserve existing prefix command processing
+    await bot.process_commands(message)
 
 # Slash Commands
 @bot.tree.command(name="ask", description="Ask Minh anything.") # Ask
