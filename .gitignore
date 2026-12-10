@@ -18,6 +18,7 @@ __pycache__/
 # Test/cache artifacts
 .pytest_cache/
 .coverage
+test.py
 
 # macOS
 .DS_Store

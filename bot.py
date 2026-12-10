@@ -1,3 +1,5 @@
+import sys
+import time
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -172,4 +174,12 @@ async def summary(interaction: discord.Interaction):
         await interaction.followup.send(str(e))
 
 start_web_server()
-bot.run(DISCORD_TOKEN)
+try:
+    bot.run(DISCORD_TOKEN)
+except discord.errors.HTTPException as e:
+    if e.status == 429:
+        retry_after = e.response.headers.get("Retry-After", "unknown")
+        print(f"Rate limited (429). Retry-After: {retry_after}s. Waiting 15 minutes before restart...")
+        time.sleep(900)
+        sys.exit(1)
+    raise
