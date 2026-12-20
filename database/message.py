@@ -21,7 +21,7 @@ def _ensure_indexes():
             )
             _index_created = True
 
-def save_message(message_id: str, guild_id: str, channel_id: str, user_id: str, author_name: str, content: str, created_at):
+def save_message(message_id: str, guild_id: str, channel_id: str, user_id: str, content: str, created_at):
     """
     Save a Discord message to MongoDB.
 
@@ -36,7 +36,6 @@ def save_message(message_id: str, guild_id: str, channel_id: str, user_id: str, 
         "guild_id": str(guild_id),
         "channel_id": str(channel_id),
         "user_id": str(user_id),
-        "author_name": author_name,
         "content": content,
         "created_at": created_at
     }

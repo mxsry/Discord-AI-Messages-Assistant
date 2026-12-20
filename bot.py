@@ -1,3 +1,5 @@
+import sys
+import time
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -8,7 +10,7 @@ from services.gemini_service import GeminiService
 from database.message import save_message
 from webserver import start_web_server
 
-
+# BOT Configs
 intents = discord.Intents.default()
 intents.message_content = True
 
@@ -92,8 +94,9 @@ async def get_recent_context(channel):
 
 @bot.event
 async def on_ready():
-    print(f"Logged in as: {bot.user}")
-    print(f"Bot ID: {bot.user.id}")
+    print(f"Logged in as: {bot.user}", flush=True)
+    print(f"Bot ID: {bot.user.id}", flush=True)
+    print(f"Guilds connected: {len(bot.guilds)}", flush=True)
 
     try:
         synced = await bot.tree.sync()
@@ -114,7 +117,6 @@ async def on_message(message: discord.Message):
                 guild_id=str(message.guild.id),
                 channel_id=str(message.channel.id),
                 user_id=str(message.author.id),
-                author_name=message.author.display_name,
                 content=message.content,
                 created_at=message.created_at
             )
@@ -125,7 +127,6 @@ async def on_message(message: discord.Message):
         except Exception as error:
             print(f"Failed to save message: {error}")
 
-    # Preserve existing prefix command processing
     await bot.process_commands(message)
 
 # Slash Commands
@@ -172,4 +173,18 @@ async def summary(interaction: discord.Interaction):
         await interaction.followup.send(str(e))
 
 start_web_server()
-bot.run(DISCORD_TOKEN)
+
+# Rate Limited (429)
+try:
+    bot.run(DISCORD_TOKEN)
+except discord.errors.HTTPException as e:
+    if e.status == 429:
+        raw_retry = e.response.headers.get("Retry-After")
+        wait_seconds = int(float(raw_retry)) + 30 if raw_retry else 900
+
+        print(f"Rate limited, retry-After: {raw_retry}s.")
+        print("Waiting {wait_seconds}s...")
+
+        time.sleep(wait_seconds)
+        sys.exit(1)
+    raise
