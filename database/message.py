@@ -1,3 +1,4 @@
+import re
 from threading import Lock
 from pymongo.errors import DuplicateKeyError
 from database.database import collection
@@ -21,6 +22,21 @@ def _ensure_indexes():
             )
             _index_created = True
 
+def clean_discord_content(content: str) -> str:
+    """
+    Turn raw Discord message text into clean text for chunking and embedding.
+    The raw text is not changed, the caller still saves it as `content`.
+    """
+    if not content:
+        return ""
+
+    text = re.compile(r"<@!?(\d+)>").sub(r"[USER:\1]", content) # User Mention
+    text = re.compile(r"<@&(\d+)>").sub(r"[ROLE:\1]", text) # Role Mention
+    text = re.compile(r"<#(\d+)>").sub(r"[CHANNEL:\1]", text) # Channel Mention
+    text = re.compile(r"<a?:\w+:\d+>").sub("[EMOJI]", text) # Custom/Animated Emoji
+
+    return text.strip()
+
 def save_message(message_id: str, guild_id: str, channel_id: str, user_id: str, content: str, created_at):
     """
     Save a Discord message to MongoDB.
@@ -37,6 +53,7 @@ def save_message(message_id: str, guild_id: str, channel_id: str, user_id: str, 
         "channel_id": str(channel_id),
         "user_id": str(user_id),
         "content": content,
+        "clean_content": clean_discord_content(content),
         "created_at": created_at
     }
 

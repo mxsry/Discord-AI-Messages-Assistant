@@ -138,6 +138,7 @@ async def ask(interaction: discord.Interaction, prompt: str):
     try:
         context = await get_recent_context(interaction.channel)
         response = await asyncio.to_thread(gemini.ask, prompt, context)
+
         await send_response(
             interaction,
             response,
@@ -152,17 +153,8 @@ async def ask(interaction: discord.Interaction, prompt: str):
 async def summary(interaction: discord.Interaction):
     await interaction.response.defer(thinking=True)
     try:
-        context, messages = await get_recent_messages(
-            interaction.channel
-        )
-        summary = await asyncio.to_thread(
-            gemini.summarize,
-            context,
-            messages,
-        )
-
-        print(summary)
-        print(type(summary))
+        context, messages = await get_recent_messages(interaction.channel)
+        summary = await asyncio.to_thread(gemini.summarize,messages=messages,context=context,)
 
         await send_response(
             interaction,
@@ -183,7 +175,7 @@ except discord.errors.HTTPException as e:
         wait_seconds = int(float(raw_retry)) + 30 if raw_retry else 900
 
         print(f"Rate limited, retry-After: {raw_retry}s.")
-        print("Waiting {wait_seconds}s...")
+        print(f"Waiting {wait_seconds}s...")
 
         time.sleep(wait_seconds)
         sys.exit(1)

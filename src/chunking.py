@@ -10,8 +10,8 @@ def chunk_messages(messages, max_chars=3000, max_messages=20, time_gap_minutes=3
 
         if not content:
             continue
-
-        author = message.get("author_name") or message.get("author_id", "Unknown")
+  
+        author = message.get("user_id", "Unknown")
         created_at = message.get("created_at")
 
         timestamp = (
@@ -59,7 +59,7 @@ def create_chunk(messages, text):
         "text": text,
         "guild_id": messages[0].get("guild_id"),
         "channel_id": messages[0].get("channel_id"),
-        "message_ids": [str(message["_id"]) for message in messages],
+        "message_ids": [str(message["message_id"]) for message in messages],
         "message_count": len(messages),
         "start_time": messages[0].get("created_at"),
         "end_time": messages[-1].get("created_at")
